@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wedding Seat Plan</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --gold: #b8860b;
+      --gold-light: #d4a843;
+      --gold-soft: #f5e6c8;
+      --cream: #faf7f2;
+      --cream-dark: #f0ead6;
+      --text: #2c2c2c;
+      --text-light: #6b6b6b;
+      --white: #ffffff;
+      --shadow: 0 2px 20px rgba(0, 0, 0, 0.08);
+      --shadow-lg: 0 8px 40px rgba(0, 0, 0, 0.12);
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* Decorative background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(184, 134, 11, 0.04) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, rgba(184, 134, 11, 0.03) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 80%, rgba(184, 134, 11, 0.02) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .header {
+      text-align: center;
+      padding: 48px 0 32px;
+    }
+
+    .header-ornament {
+      color: var(--gold-light);
+      font-size: 24px;
+      letter-spacing: 12px;
+      margin-bottom: 16px;
+    }
+
+    .header h1 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 40px;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 2px;
+      line-height: 1.2;
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-top: 10px;
+      letter-spacing: 1px;
+      font-weight: 300;
+    }
+
+    .divider {
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+      margin: 20px auto;
+      position: relative;
+    }
+
+    .divider::before {
+      content: '\2666';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: var(--cream);
+      padding: 0 10px;
+      color: var(--gold);
+      font-size: 10px;
+    }
+
+    /* Search */
+    .search-section {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      padding: 16px 0;
+      background: linear-gradient(to bottom, var(--cream) 80%, transparent);
+    }
+
+    .search-wrapper {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 18px 20px 18px 52px;
+      font-size: 16px;
+      font-family: 'Inter', sans-serif;
+      border: 1.5px solid var(--cream-dark);
+      border-radius: 16px;
+      background: var(--white);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: all 0.3s ease;
+      outline: none;
+      -webkit-appearance: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--gold-light);
+      box-shadow: var(--shadow-lg), 0 0 0 3px rgba(184, 134, 11, 0.08);
+    }
+
+    .search-input::placeholder {
+      color: #b5b5b5;
+      font-weight: 300;
+    }
+
+    .clear-btn {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      padding: 4px;
+      font-size: 18px;
+      display: none;
+      line-height: 1;
+    }
+
+    .clear-btn.visible {
+      display: block;
+    }
+
+    /* Results */
+    .results-info {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-light);
+      margin: 8px 0 20px;
+      font-weight: 300;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 40px;
+    }
+
+    .guest-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+      animation: fadeInUp 0.3s ease forwards;
+      opacity: 0;
+    }
+
+    .guest-card:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .guest-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .guest-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .guest-name mark {
+      background: var(--gold-soft);
+      color: var(--text);
+      padding: 1px 2px;
+      border-radius: 3px;
+    }
+
+    .guest-detail {
+      font-size: 13px;
+      color: var(--text-light);
+      font-weight: 300;
+    }
+
+    .guest-detail span {
+      margin-right: 12px;
+    }
+
+    .table-badge {
+      flex-shrink: 0;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-light) 100%);
+      color: var(--white);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 700;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: 1px;
+      box-shadow: 0 2px 12px rgba(184, 134, 11, 0.25);
+    }
+
+    .table-badge.unassigned {
+      background: linear-gradient(135deg, #ccc 0%, #aaa 100%);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      font-weight: 400;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      animation: fadeInUp 0.3s ease forwards;
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.4;
+    }
+
+    .empty-state h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 14px;
+      color: var(--text-light);
+      font-weight: 300;
+    }
+
+    /* Initial state */
+    .initial-state {
+      text-align: center;
+      padding: 40px 20px;
+    }
+
+    .initial-state p {
+      font-size: 14px;
+      color: var(--text-light);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .table-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+      gap: 10px;
+      margin-top: 24px;
+    }
+
+    .table-chip {
+      background: var(--white);
+      border: 1px solid var(--cream-dark);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .table-chip:active {
+      transform: scale(0.95);
+    }
+
+    .table-chip:hover {
+      border-color: var(--gold-light);
+      box-shadow: 0 2px 8px rgba(184, 134, 11, 0.1);
+    }
+
+    .table-chip .table-id {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .table-chip .table-count {
+      font-size: 11px;
+      color: var(--text-light);
+      margin-top: 2px;
+      font-weight: 300;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      padding: 32px 0 48px;
+      font-size: 12px;
+      color: var(--text-light);
+      font-weight: 300;
+      letter-spacing: 0.5px;
+    }
+
+    /* Responsive */
+    @media (max-width: 380px) {
+      .header h1 {
+        font-size: 32px;
+      }
+
+      .guest-card {
+        padding: 16px;
+      }
+
+      .table-badge {
+        width: 56px;
+        height: 56px;
+        font-size: 20px;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .header {
+        padding: 64px 0 40px;
+      }
+
+      .header h1 {
+        font-size: 48px;
+      }
+
+      .guest-card:hover {
+        border-color: var(--gold-soft);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .table-chip:hover {
+        transform: translateY(-2px);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="header-ornament">- - -</div>
+      <h1>Find Your Seat</h1>
+      <div class="divider"></div>
+      <p>Search your name to find your table</p>
+    </header>
+
+    <div class="search-section">
+      <div class="search-wrapper">
+        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        </svg>
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Type your name..."
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button class="clear-btn" id="clearBtn" aria-label="Clear search">&times;</button>
+      </div>
+      <div class="results-info" id="resultsInfo"></div>
+    </div>
+
+    <div id="content"></div>
+
+    <footer class="footer">
+      With love, Win & May
+    </footer>
+  </div>
+
+  <script>
+    // Guest data from spreadsheet
+    const guests = [
+      { name: "Kaung Thant Zaw", guests: 1, dietary: "Halal", table: "B" },
+      { name: "Ko Thar Htet", guests: 2, dietary: "None", table: "B4" },
+      { name: "Ko Gwi", guests: 2, dietary: "None", table: "B4" },
+      { name: "Pyae Phyo Ko", guests: 1, dietary: "None", table: "B4" },
+      { name: "Trung", guests: 1, dietary: "None", table: "D1" },
+      { name: "Carlos", guests: 1, dietary: "None", table: "D1" },
+      { name: "Julien + Tanny", guests: 2, dietary: "None", table: "D1" },
+      { name: "Heri Andrianjafy", guests: 2, dietary: "None", table: "D2" },
+      { name: "James Totty", guests: 2, dietary: "None", table: "D2" },
+      { name: "Roman Shekhonin", guests: 2, dietary: "None", table: "D2" },
+      { name: "Nyan Lin Tun", guests: 2, dietary: "None", table: "D3" },
+      { name: "Annt Phyo Thwin", guests: 2, dietary: "None", table: "D3" },
+      { name: "Jack", guests: 2, dietary: "None", table: "D3" },
+      { name: "Wai Yan Win Htain", guests: 2, dietary: "None", table: "E1" },
+      { name: "Aung Zay Thant", guests: 2, dietary: "None", table: "E1" },
+      { name: "Myo TheinKha", guests: 2, dietary: "None", table: "E1" },
+      { name: "Ye Hbone Myat", guests: 2, dietary: "None", table: "E2" },
+      { name: "Wai Lin Phyo", guests: 2, dietary: "None", table: "E2" },
+      { name: "Aung Kyaw Min Naing", guests: 2, dietary: "None", table: "E2" },
+      { name: "Aung Ko Ko", guests: 1, dietary: "None", table: "E3" },
+      { name: "Sai Win Myat", guests: 2, dietary: "None", table: "E3" },
+      { name: "Yarzar Htun", guests: 2, dietary: "None", table: "E3" },
+      { name: "Zwe Nanda", guests: 2, dietary: "None", table: "E3" },
+      { name: "Kaung Zayyar", guests: 2, dietary: "None", table: "E3" },
+      { name: "Htet Aung Lin", guests: 2, dietary: "None", table: "J1" },
+      { name: "Kaung Myat Ko", guests: 2, dietary: "None", table: "J1" },
+      { name: "Aung Khant Min", guests: 2, dietary: "None", table: "J1" },
+      { name: "Swam Htet Lu", guests: 2, dietary: "None", table: "J2" },
+      { name: "Ye Lin Aung", guests: 1, dietary: "None", table: "J2" },
+      { name: "Htet", guests: 2, dietary: "None", table: "J2" },
+      { name: "Nyi Nyar Aung", guests: 1, dietary: "None", table: "K1" },
+      { name: "Zaw Myo Naing", guests: 1, dietary: "Halal", table: "K1" },
+      { name: "Thaw Zin Toe", guests: 2, dietary: "None", table: "K1" },
+      { name: "Zarni Aung", guests: 1, dietary: "None", table: "K1" },
+      { name: "Kaung Khant Soe", guests: 1, dietary: "None", table: "K2" },
+      { name: "Htoo", guests: 2, dietary: "None", table: "K2" },
+      { name: "Chuu Thet Wai", guests: 2, dietary: "None", table: "K2" },
+      { name: "Si Thu Aung", guests: 2, dietary: "None", table: "L1" },
+      { name: "La Min Ko", guests: 1, dietary: "None", table: "L1" },
+      { name: "Chit Thae Naing", guests: 1, dietary: "None", table: "L1" },
+      { name: "Set Kyar Wa Lar", guests: 2, dietary: "None", table: "L1" },
+      { name: "Zay Yar Htun", guests: 1, dietary: "None", table: "L2" },
+      { name: "Thet Tun", guests: 1, dietary: "None", table: "L2" },
+      { name: "Khine Theint Theint Zin", guests: 2, dietary: "None", table: "L2" },
+      { name: "Myat Htut Thu", guests: 1, dietary: "Halal", table: "L2" },
+      { name: "Thet Hlaing", guests: 1, dietary: "None", table: "L2" },
+      { name: "Nyi Nyi Zaw", guests: 2, dietary: "None", table: "M1" },
+      { name: "Min Tint Lu", guests: 1, dietary: "None", table: "M1" },
+      { name: "Min Khant Ko Ko", guests: 1, dietary: "None", table: "M1" },
+      { name: "Kyaw Saw Thu", guests: 2, dietary: "None", table: "M2" },
+      { name: "Hein Htet", guests: 2, dietary: "None", table: "M2" },
+      { name: "Anna Pakdeelertsiri", guests: 1, dietary: "None", table: "" },
+      { name: "Thitisutha Kanchanaat", guests: 1, dietary: "None", table: "" },
+      { name: "Jirada Boriphan", guests: 2, dietary: "None", table: "" },
+      { name: "Pattarika Kallayanon", guests: 1, dietary: "None", table: "" },
+      { name: "Tatchapan Mongkolwerapant", guests: 1, dietary: "None", table: "" },
+      { name: "Ajchareya", guests: 1, dietary: "None", table: "" },
+      { name: "Puntacha Laongchan", guests: 1, dietary: "None", table: "" },
+      { name: "Chuleeporn Prasittidech", guests: 1, dietary: "None", table: "" },
+      { name: "Janyn", guests: 2, dietary: "None", table: "" },
+      { name: "Ketmani Suntharalai", guests: 1, dietary: "None", table: "" },
+      { name: "Napassorn Wongduangpa", guests: 2, dietary: "None", table: "" },
+      { name: "Jirattaporn Thepchuay", guests: 2, dietary: "None", table: "" },
+      { name: "Chatchanok Thongkerd", guests: 1, dietary: "None", table: "" },
+      { name: "Methee Sadlaeh", guests: 1, dietary: "Halal", table: "" },
+      { name: "Puntaree Booncharoensinchai", guests: 2, dietary: "None", table: "" },
+      { name: "Tatsuro Kunitomo", guests: 2, dietary: "None", table: "" },
+      { name: "Tanakit Ruengcharoon", guests: 3, dietary: "None", table: "" },
+      { name: "Supattra Maikaew", guests: 1, dietary: "None", table: "" },
+      { name: "Kornkanok Thanyasit", guests: 1, dietary: "None", table: "" },
+      { name: "Techapat Watanasupanon", guests: 1, dietary: "None", table: "" },
+      { name: "Lapatlada Jindamat", guests: 1, dietary: "None", table: "" },
+      { name: "Khet & Kim", guests: 2, dietary: "None", table: "" },
+      { name: "Seint", guests: 2, dietary: "None", table: "" },
+    ];
+
+    const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const content = document.getElementById('content');
+    const resultsInfo = document.getElementById('resultsInfo');
+
+    // Build table summary
+    function getTableSummary() {
+      const tables = {};
+      guests.forEach(g => {
+        if (g.table) {
+          if (!tables[g.table]) tables[g.table] = 0;
+          tables[g.table]++;
+        }
+      });
+      return Object.entries(tables)
+        .sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }))
+        .map(([id, count]) => ({ id, count }));
+    }
+
+    // Highlight matching text
+    function highlightMatch(text, query) {
+      if (!query) return escapeHtml(text);
+      const escaped = escapeHtml(text);
+      const regex = new RegExp(`(${escapeRegex(query)})`, 'gi');
+      return escaped.replace(regex, '<mark>$1</mark>');
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Render guest card
+    function renderCard(guest, query, index) {
+      const card = document.createElement('div');
+      card.className = 'guest-card';
+      card.style.animationDelay = `${index * 0.04}s`;
+
+      const guestCount = guest.guests > 1 ? `${guest.guests} pax` : '1 pax';
+      const dietaryInfo = guest.dietary !== 'None' ? ` \u00b7 ${guest.dietary}` : '';
+
+      card.innerHTML = `
+        <div class="guest-info">
+          <div class="guest-name">${highlightMatch(guest.name, query)}</div>
+          <div class="guest-detail">
+            <span>${guestCount}${dietaryInfo}</span>
+          </div>
+        </div>
+        <div class="table-badge ${guest.table ? '' : 'unassigned'}">
+          ${guest.table || 'TBA'}
+        </div>
+      `;
+      return card;
+    }
+
+    // Render initial state with table overview
+    function renderInitial() {
+      const tables = getTableSummary();
+      const totalAssigned = guests.filter(g => g.table).length;
+
+      let html = `
+        <div class="initial-state">
+          <p>${guests.length} guests \u00b7 ${totalAssigned} seated across ${tables.length} tables</p>
+          <div class="table-grid">
+      `;
+
+      tables.forEach(t => {
+        html += `
+          <div class="table-chip" data-table="${t.id}">
+            <div class="table-id">${t.id}</div>
+            <div class="table-count">${t.count} guest${t.count > 1 ? 's' : ''}</div>
+          </div>
+        `;
+      });
+
+      html += '</div></div>';
+      content.innerHTML = html;
+      resultsInfo.textContent = '';
+
+      // Add click handlers for table chips
+      document.querySelectorAll('.table-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const tableId = chip.dataset.table;
+          searchInput.value = '';
+          showTableGuests(tableId);
+        });
+      });
+    }
+
+    // Show guests for a specific table
+    function showTableGuests(tableId) {
+      const tableGuests = guests.filter(g => g.table === tableId);
+      content.innerHTML = '';
+
+      const backLink = document.createElement('div');
+      backLink.style.cssText = 'text-align: center; margin-bottom: 16px;';
+      backLink.innerHTML = `<a href="#" style="color: var(--gold); font-size: 14px; text-decoration: none; font-weight: 400;">\u2190 All tables</a>`;
+      backLink.querySelector('a').addEventListener('click', (e) => {
+        e.preventDefault();
+        searchInput.value = '';
+        clearBtn.classList.remove('visible');
+        renderInitial();
+      });
+      content.appendChild(backLink);
+
+      const list = document.createElement('div');
+      list.className = 'results-list';
+      tableGuests.forEach((g, i) => list.appendChild(renderCard(g, '', i)));
+      content.appendChild(list);
+
+      resultsInfo.textContent = `Table ${tableId} \u00b7 ${tableGuests.length} guest${tableGuests.length > 1 ? 's' : ''}`;
+    }
+
+    // Search and render
+    function handleSearch() {
+      const query = searchInput.value.trim();
+      clearBtn.classList.toggle('visible', query.length > 0);
+
+      if (!query) {
+        renderInitial();
+        return;
+      }
+
+      const lower = query.toLowerCase();
+      const results = guests.filter(g =>
+        g.name.toLowerCase().includes(lower) ||
+        g.table.toLowerCase().includes(lower)
+      );
+
+      content.innerHTML = '';
+
+      if (results.length === 0) {
+        content.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">\ud83d\udd0d</div>
+            <h3>No results found</h3>
+            <p>Try searching with a different name or table number</p>
+          </div>
+        `;
+        resultsInfo.textContent = '';
+        return;
+      }
+
+      resultsInfo.textContent = `${results.length} result${results.length > 1 ? 's' : ''} found`;
+
+      const list = document.createElement('div');
+      list.className = 'results-list';
+      results.forEach((g, i) => list.appendChild(renderCard(g, query, i)));
+      content.appendChild(list);
+    }
+
+    // Event listeners
+    searchInput.addEventListener('input', handleSearch);
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearBtn.classList.remove('visible');
+      searchInput.focus();
+      renderInitial();
+    });
+
+    // Initial render
+    renderInitial();
+  </script>
+</body>
+</html>
