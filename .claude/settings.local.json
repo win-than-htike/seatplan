@@ -1,0 +1,6 @@
+{
+  "enabledMcpjsonServers": [
+    "human-mcp"
+  ],
+  "enableAllProjectMcpServers": true
+}

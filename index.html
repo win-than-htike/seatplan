@@ -307,11 +307,21 @@
       line-height: 1.6;
     }
 
+    .floor-label {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 20px;
+      margin-bottom: 8px;
+      text-align: left;
+      padding-left: 4px;
+    }
+
     .table-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
       gap: 10px;
-      margin-top: 24px;
     }
 
     .table-chip {
@@ -578,11 +588,11 @@
     <div class="floorplan-section" id="floorplanSection">
       <div class="floorplan-title">Venue Floor Plan</div>
       <div class="floorplan-tabs">
-        <button class="floorplan-tab active" data-floor="1">1st Floor</button>
-        <button class="floorplan-tab" data-floor="2">2nd Floor</button>
+        <button class="floorplan-tab active" data-floor="1">1st Floor (A-K)</button>
+        <button class="floorplan-tab" data-floor="2">2nd Floor (L-P)</button>
       </div>
       <div class="floorplan-card" id="floorplanCard">
-        <img id="floorplanImg" src="images/floorplan-2.png" alt="1st Floor - Tables A to G">
+        <img id="floorplanImg" src="images/floorplan-2.png" alt="1st Floor - Tables A to K">
       </div>
       <div class="floorplan-hint">Tap to zoom &amp; pan</div>
     </div>
@@ -603,16 +613,16 @@
     </div>
     <div class="viewer-zoom-hint">Pinch to zoom, drag to pan</div>
     <div class="viewer-nav">
-      <button class="viewer-nav-btn active" data-floor="1">1st Floor (A-G)</button>
-      <button class="viewer-nav-btn" data-floor="2">2nd Floor (J-N)</button>
+      <button class="viewer-nav-btn active" data-floor="1">1st Floor (A-K)</button>
+      <button class="viewer-nav-btn" data-floor="2">2nd Floor (L-P)</button>
     </div>
   </div>
 
   <script>
     // Floor mapping: table letter prefix -> floor
     const floorMap = {
-      'A': 1, 'B': 1, 'C': 1, 'D': 1, 'E': 1, 'F': 1, 'G': 1,
-      'J': 2, 'K': 2, 'L': 2, 'M': 2, 'N': 2
+      'A': 1, 'B': 1, 'C': 1, 'D': 1, 'E': 1, 'F': 1, 'G': 1, 'H': 1, 'I': 1, 'J': 1, 'K': 1,
+      'L': 2, 'M': 2, 'N': 2, 'O': 2, 'P': 2
     };
 
     const floorImages = {
@@ -635,12 +645,14 @@
       return floor ? floorLabels[floor] : '';
     }
 
-    // Guest data
+    // Guest data from spreadsheet (updated 2026-02-28)
     const guests = [
+      // Table B
       { name: "Kaung Thant Zaw", guests: 1, dietary: "Halal", table: "B" },
       { name: "Ko Thar Htet", guests: 2, dietary: "None", table: "B4" },
-      { name: "Ko Gwi", guests: 2, dietary: "None", table: "B4" },
       { name: "Pyae Phyo Ko", guests: 1, dietary: "None", table: "B4" },
+      { name: "Seint", guests: 2, dietary: "None", table: "B4" },
+      // Table D
       { name: "Trung", guests: 1, dietary: "None", table: "D1" },
       { name: "Carlos", guests: 1, dietary: "None", table: "D1" },
       { name: "Julien + Tanny", guests: 2, dietary: "None", table: "D1" },
@@ -650,67 +662,127 @@
       { name: "Nyan Lin Tun", guests: 2, dietary: "None", table: "D3" },
       { name: "Annt Phyo Thwin", guests: 2, dietary: "None", table: "D3" },
       { name: "Jack", guests: 2, dietary: "None", table: "D3" },
-      { name: "Wai Yan Win Htain", guests: 2, dietary: "None", table: "E1" },
-      { name: "Aung Zay Thant", guests: 2, dietary: "None", table: "E1" },
-      { name: "Myo TheinKha", guests: 2, dietary: "None", table: "E1" },
-      { name: "Ye Hbone Myat", guests: 2, dietary: "None", table: "E2" },
-      { name: "Wai Lin Phyo", guests: 2, dietary: "None", table: "E2" },
-      { name: "Aung Kyaw Min Naing", guests: 2, dietary: "None", table: "E2" },
-      { name: "Aung Ko Ko", guests: 1, dietary: "None", table: "E3" },
-      { name: "Sai Win Myat", guests: 2, dietary: "None", table: "E3" },
-      { name: "Yarzar Htun", guests: 2, dietary: "None", table: "E3" },
-      { name: "Zwe Nanda", guests: 2, dietary: "None", table: "E3" },
-      { name: "Kaung Zayyar", guests: 2, dietary: "None", table: "E3" },
-      { name: "Htet Aung Lin", guests: 2, dietary: "None", table: "J1" },
-      { name: "Kaung Myat Ko", guests: 2, dietary: "None", table: "J1" },
-      { name: "Aung Khant Min", guests: 2, dietary: "None", table: "J1" },
-      { name: "Swam Htet Lu", guests: 2, dietary: "None", table: "J2" },
-      { name: "Ye Lin Aung", guests: 1, dietary: "None", table: "J2" },
-      { name: "Htet", guests: 2, dietary: "None", table: "J2" },
-      { name: "Nyi Nyar Aung", guests: 1, dietary: "None", table: "K1" },
-      { name: "Zaw Myo Naing", guests: 1, dietary: "Halal", table: "K1" },
-      { name: "Thaw Zin Toe", guests: 2, dietary: "None", table: "K1" },
-      { name: "Zarni Aung", guests: 1, dietary: "None", table: "K1" },
-      { name: "Kaung Khant Soe", guests: 1, dietary: "None", table: "K2" },
-      { name: "Htoo", guests: 2, dietary: "None", table: "K2" },
-      { name: "Chuu Thet Wai", guests: 2, dietary: "None", table: "K2" },
-      { name: "Si Thu Aung", guests: 2, dietary: "None", table: "L1" },
-      { name: "La Min Ko", guests: 1, dietary: "None", table: "L1" },
-      { name: "Chit Thae Naing", guests: 1, dietary: "None", table: "L1" },
-      { name: "Set Kyar Wa Lar", guests: 2, dietary: "None", table: "L1" },
-      { name: "Zay Yar Htun", guests: 1, dietary: "None", table: "L2" },
-      { name: "Thet Tun", guests: 1, dietary: "None", table: "L2" },
-      { name: "Khine Theint Theint Zin", guests: 2, dietary: "None", table: "L2" },
-      { name: "Myat Htut Thu", guests: 1, dietary: "Halal", table: "L2" },
-      { name: "Thet Hlaing", guests: 1, dietary: "None", table: "L2" },
+      // Table K
+      { name: "Wai Yan Win Htain", guests: 2, dietary: "None", table: "K1" },
+      { name: "Aung Zay Thant", guests: 2, dietary: "None", table: "K1" },
+      { name: "Myo TheinKha", guests: 2, dietary: "None", table: "K1" },
+      { name: "Ye Hbone Myat", guests: 2, dietary: "None", table: "K2" },
+      { name: "Wai Lin Phyo", guests: 2, dietary: "None", table: "K2" },
+      { name: "Aung Kyaw Min Naing", guests: 2, dietary: "None", table: "K2" },
+      { name: "Sai Win Myat", guests: 2, dietary: "None", table: "K3" },
+      { name: "Yarzar Htun", guests: 2, dietary: "None", table: "K3" },
+      { name: "Zwe Nanda", guests: 2, dietary: "None", table: "K3" },
+      { name: "Kaung Zayyar", guests: 2, dietary: "None", table: "K3" },
+      { name: "Myo TheinKha", guests: 2, dietary: "None", table: "K3" },
+      // Table L
+      { name: "Min Tint Lu", guests: 1, dietary: "None", table: "L1" },
+      { name: "Min Khant Ko Ko", guests: 1, dietary: "None", table: "L1" },
+      { name: "Kyaw Saw Thu", guests: 2, dietary: "None", table: "L1" },
+      { name: "Hein Htet", guests: 2, dietary: "None", table: "L1" },
+      { name: "Aung Ko Ko", guests: 1, dietary: "None", table: "L2" },
+      { name: "Sai Lamin Thant", guests: 1, dietary: "None", table: "L2" },
+      // Table M
+      { name: "La Min Ko", guests: 1, dietary: "None", table: "M1" },
+      { name: "Chit Thae Naing", guests: 1, dietary: "None", table: "M1" },
+      { name: "Set Kyar Wa Lar", guests: 2, dietary: "None", table: "M1" },
       { name: "Nyi Nyi Zaw", guests: 2, dietary: "None", table: "M1" },
-      { name: "Min Tint Lu", guests: 1, dietary: "None", table: "M1" },
-      { name: "Min Khant Ko Ko", guests: 1, dietary: "None", table: "M1" },
-      { name: "Kyaw Saw Thu", guests: 2, dietary: "None", table: "M2" },
-      { name: "Hein Htet", guests: 2, dietary: "None", table: "M2" },
-      { name: "Anna Pakdeelertsiri", guests: 1, dietary: "None", table: "" },
-      { name: "Thitisutha Kanchanaat", guests: 1, dietary: "None", table: "" },
-      { name: "Jirada Boriphan", guests: 2, dietary: "None", table: "" },
-      { name: "Pattarika Kallayanon", guests: 1, dietary: "None", table: "" },
-      { name: "Tatchapan Mongkolwerapant", guests: 1, dietary: "None", table: "" },
-      { name: "Ajchareya", guests: 1, dietary: "None", table: "" },
-      { name: "Puntacha Laongchan", guests: 1, dietary: "None", table: "" },
-      { name: "Chuleeporn Prasittidech", guests: 1, dietary: "None", table: "" },
-      { name: "Janyn", guests: 2, dietary: "None", table: "" },
-      { name: "Ketmani Suntharalai", guests: 1, dietary: "None", table: "" },
-      { name: "Napassorn Wongduangpa", guests: 2, dietary: "None", table: "" },
-      { name: "Jirattaporn Thepchuay", guests: 2, dietary: "None", table: "" },
-      { name: "Chatchanok Thongkerd", guests: 1, dietary: "None", table: "" },
-      { name: "Methee Sadlaeh", guests: 1, dietary: "Halal", table: "" },
-      { name: "Puntaree Booncharoensinchai", guests: 2, dietary: "None", table: "" },
-      { name: "Tatsuro Kunitomo", guests: 2, dietary: "None", table: "" },
-      { name: "Tanakit Ruengcharoon", guests: 3, dietary: "None", table: "" },
-      { name: "Supattra Maikaew", guests: 1, dietary: "None", table: "" },
-      { name: "Kornkanok Thanyasit", guests: 1, dietary: "None", table: "" },
-      { name: "Techapat Watanasupanon", guests: 1, dietary: "None", table: "" },
-      { name: "Lapatlada Jindamat", guests: 1, dietary: "None", table: "" },
-      { name: "Khet & Kim", guests: 2, dietary: "None", table: "" },
-      { name: "Seint", guests: 2, dietary: "None", table: "" },
+      { name: "La Min Ko", guests: 1, dietary: "None", table: "M2" },
+      { name: "Zay Yar Htun", guests: 1, dietary: "None", table: "M2" },
+      { name: "Thet Tun", guests: 1, dietary: "None", table: "M2" },
+      { name: "Khine Theint Theint Zin", guests: 2, dietary: "None", table: "M2" },
+      { name: "Myat Htut Thu", guests: 1, dietary: "Halal", table: "M2" },
+      // Table N
+      { name: "Thet Hlaing", guests: 1, dietary: "None", table: "N1" },
+      { name: "Zaw Myo Naing", guests: 1, dietary: "Halal", table: "N1" },
+      { name: "Thaw Zin Toe", guests: 2, dietary: "None", table: "N1" },
+      { name: "Si Thu Aung", guests: 2, dietary: "None", table: "N1" },
+      { name: "Nyi Nyar Aung", guests: 1, dietary: "None", table: "N2" },
+      { name: "Kaung Khant Soe", guests: 1, dietary: "None", table: "N2" },
+      { name: "Htoo", guests: 2, dietary: "None", table: "N2" },
+      { name: "Chuu Thet Wai", guests: 2, dietary: "None", table: "N2" },
+      // Table O
+      { name: "Htet Aung Lin", guests: 2, dietary: "None", table: "O1" },
+      { name: "Kaung Myat Ko", guests: 2, dietary: "None", table: "O1" },
+      { name: "Aung Khant Min", guests: 2, dietary: "None", table: "O1" },
+      { name: "Zarni Aung", guests: 1, dietary: "None", table: "O2" },
+      { name: "Swam Htet Lu", guests: 2, dietary: "None", table: "O2" },
+      { name: "Ye Lin Aung", guests: 1, dietary: "None", table: "O2" },
+      { name: "Htet", guests: 2, dietary: "None", table: "O2" },
+      // Table C
+      { name: "Anna Pakdeelertsiri", guests: 1, dietary: "None", table: "C2" },
+      { name: "Jirada Boriphan", guests: 2, dietary: "None", table: "C3" },
+      { name: "\u0e20\u0e31\u0e17\u0e23\u0e34\u0e01\u0e32 \u0e01\u0e31\u0e25\u0e22\u0e32\u0e19\u0e19\u0e17\u0e4c", guests: 1, dietary: "None", table: "C2" },
+      { name: "Chuleeporn Prasittidech", guests: 1, dietary: "None", table: "C2" },
+      { name: "Puntacha Laongchan", guests: 1, dietary: "None", table: "C3" },
+      { name: "Janyn", guests: 2, dietary: "None", table: "C3" },
+      { name: "Supattra Maikaew", guests: 1, dietary: "None", table: "C3" },
+      { name: "Tatsuro Kunitomo", guests: 2, dietary: "None", table: "C1" },
+      { name: "Techapat Watanasupanon", guests: 1, dietary: "None", table: "C2" },
+      { name: "Khet & Kim", guests: 2, dietary: "None", table: "C2" },
+      { name: "\u0e04\u0e23\u0e39\u0e19\u0e34\u0e14+\u0e04\u0e23\u0e39\u0e27\u0e38\u0e12\u0e34", guests: 0, dietary: "None", table: "C1" },
+      // Table E
+      { name: "\u0e18\u0e34\u0e15\u0e34\u0e2a\u0e38\u0e14\u0e32 \u0e04\u0e23\u0e23\u0e0a\u0e19\u0e30\u0e2d\u0e23\u0e23\u0e16", guests: 1, dietary: "None", table: "E3" },
+      { name: "Tatchapan Mongkolwerapant", guests: 1, dietary: "None", table: "E3" },
+      { name: "\u0e2d\u0e31\u0e08\u0e09\u0e23\u0e35\u0e22\u0e32", guests: 1, dietary: "None", table: "E3" },
+      { name: "Tanakit Ruengcharoon", guests: 3, dietary: "None", table: "E3" },
+      { name: "\u0e25\u0e38\u0e07\u0e27\u0e34\u0e28\u0e34\u0e29\u0e10\u0e4c+\u0e1b\u0e49\u0e32\u0e41\u0e2d\u0e4b\u0e19+\u0e1e\u0e35\u0e48\u0e19\u0e19\u0e17\u0e4c", guests: 0, dietary: "None", table: "E1" },
+      { name: "\u0e25\u0e38\u0e07\u0e0a\u0e49\u0e27\u0e19+\u0e1b\u0e49\u0e32\u0e2d\u0e34\u0e4b\u0e27", guests: 0, dietary: "None", table: "E1" },
+      { name: "\u0e25\u0e38\u0e07\u0e19\u0e49\u0e2d\u0e07", guests: 0, dietary: "None", table: "E1" },
+      { name: "\u0e1b\u0e49\u0e32\u0e44\u0e01\u0e48+\u0e1e\u0e35\u0e48\u0e40\u0e1e\u0e25\u0e07", guests: 0, dietary: "None", table: "E2" },
+      { name: "\u0e25\u0e38\u0e07\u0e40\u0e2a\u0e47\u0e07+\u0e19\u0e49\u0e32\u0e08\u0e31\u0e19\u0e17\u0e23\u0e4c", guests: 0, dietary: "None", table: "E2" },
+      { name: "\u0e25\u0e38\u0e07\u0e1b\u0e37\u0e4a\u0e14+\u0e1b\u0e49\u0e32\u0e01\u0e38\u0e49\u0e07", guests: 0, dietary: "None", table: "E2" },
+      // Table P
+      { name: "Napassorn Wongduangpa", guests: 2, dietary: "None", table: "P1" },
+      { name: "Jirattaporn Thepchuay", guests: 2, dietary: "None", table: "P1" },
+      { name: "\u0e09\u0e31\u0e15\u0e23\u0e0a\u0e19\u0e01 \u0e17\u0e2d\u0e07\u0e40\u0e01\u0e34\u0e14", guests: 1, dietary: "None", table: "P1" },
+      { name: "Methee Sadlaeh", guests: 1, dietary: "Halal", table: "P1" },
+      { name: "Puntaree Booncharoensinchai", guests: 2, dietary: "None", table: "P2" },
+      { name: "Kornkanok Thanyasit", guests: 1, dietary: "None", table: "P2" },
+      { name: "Lapatlada Jindamat", guests: 1, dietary: "None", table: "P2" },
+      // Table A (family)
+      { name: "\u0e1e\u0e48\u0e2d+\u0e41\u0e21\u0e48", guests: 0, dietary: "None", table: "A1" },
+      { name: "\u0e2d\u0e35\u0e4a\u0e08\u0e39+\u0e2d\u0e32\u0e21\u0e48\u0e32", guests: 0, dietary: "None", table: "A1" },
+      { name: "\u0e40\u0e2b\u0e25\u0e32\u0e42\u0e01\u0e27+\u0e1b\u0e4a\u0e32", guests: 0, dietary: "None", table: "A2" },
+      { name: "\u0e21\u0e48\u0e32\u0e41\u0e15\u0e4b\u0e27", guests: 0, dietary: "None", table: "A2" },
+      { name: "\u0e0b\u0e32\u0e42\u0e01\u0e27", guests: 0, dietary: "None", table: "A2" },
+      { name: "\u0e01\u0e39\u0e4b\u0e42\u0e08+\u0e19\u0e49\u0e32\u0e01\u0e35\u0e49", guests: 0, dietary: "None", table: "A3" },
+      { name: "\u0e1e\u0e35\u0e48\u0e15\u0e35\u0e48+\u0e1e\u0e35\u0e48\u0e04\u0e23\u0e34\u0e2a", guests: 0, dietary: "None", table: "A3" },
+      { name: "\u0e1e\u0e35\u0e48\u0e15\u0e34\u0e4a\u0e01+\u0e1e\u0e35\u0e48\u0e19\u0e31\u0e17", guests: 0, dietary: "None", table: "A3" },
+      { name: "\u0e2d\u0e35\u0e4a\u0e40\u0e1b\u0e34\u0e49\u0e25+\u0e19\u0e49\u0e32\u0e40\u0e25\u0e47\u0e01", guests: 0, dietary: "None", table: "A4" },
+      { name: "\u0e1e\u0e35\u0e48\u0e1f\u0e49\u0e32+\u0e2d\u0e35\u0e4a\u0e01\u0e35\u0e4b", guests: 0, dietary: "None", table: "A4" },
+      { name: "\u0e2b\u0e21\u0e48\u0e32\u0e21\u0e4a\u0e32\u0e08\u0e34\u0e4b\u0e21", guests: 0, dietary: "None", table: "A4" },
+      // Table G
+      { name: "\u0e2d\u0e35\u0e4a\u0e1e\u0e25\u0e2d\u0e22+\u0e1e\u0e35\u0e48\u0e40\u0e2b\u0e19\u0e48\u0e07", guests: 0, dietary: "None", table: "G1" },
+      { name: "\u0e19\u0e49\u0e32\u0e2d\u0e49\u0e2d+\u0e01\u0e39\u0e4b\u0e2b\u0e19\u0e38\u0e48\u0e21+\u0e27\u0e32\u0e27\u0e32", guests: 0, dietary: "None", table: "G1" },
+      { name: "\u0e40\u0e08\u0e4a\u0e40\u0e1a\u0e25\u0e25\u0e4c", guests: 0, dietary: "None", table: "G1" },
+      { name: "\u0e01\u0e39\u0e4b\u0e2b\u0e19\u0e48\u0e2d\u0e07+\u0e2d\u0e35\u0e4a\u0e19\u0e01+\u0e04\u0e31\u0e1e\u0e40\u0e04\u0e49\u0e01+\u0e04\u0e34\u0e17\u0e41\u0e04\u0e17", guests: 0, dietary: "None", table: "G2" },
+      { name: "\u0e2d\u0e35\u0e4a\u0e01\u0e1a+\u0e25\u0e38\u0e07\u0e2a\u0e32", guests: 0, dietary: "None", table: "G2" },
+      // Table H
+      { name: "\u0e40\u0e08+\u0e08\u0e31\u0e2a\u0e15\u0e34\u0e19+\u0e19\u0e49\u0e2d\u0e07\u0e08\u0e35\u0e19", guests: 0, dietary: "None", table: "H1" },
+      { name: "\u0e40\u0e2d\u0e34\u0e23\u0e4c\u0e19+\u0e41\u0e1f\u0e19\u0e40\u0e2d\u0e34\u0e23\u0e4c\u0e19", guests: 0, dietary: "None", table: "H1" },
+      // Table F
+      { name: "\u0e1a\u0e49\u0e32\u0e19\u0e1b\u0e49\u0e32\u0e44\u0e23", guests: 0, dietary: "None", table: "F1" },
+      { name: "\u0e22\u0e32\u0e22\u0e21\u0e25", guests: 0, dietary: "None", table: "F2" },
+      { name: "\u0e22\u0e32\u0e22\u0e28\u0e23\u0e35", guests: 0, dietary: "None", table: "F2" },
+      { name: "\u0e1b\u0e49\u0e32\u0e42\u0e2d\u0e4b+1", guests: 0, dietary: "None", table: "F2" },
+      { name: "\u0e1b\u0e49\u0e32\u0e2d\u0e31\u0e07", guests: 0, dietary: "None", table: "F2" },
+      { name: "\u0e1e\u0e35\u0e48\u0e40\u0e01\u0e14", guests: 0, dietary: "None", table: "F2" },
+      { name: "\u0e1b\u0e49\u0e32\u0e01\u0e38\u0e49\u0e07+\u0e1b\u0e49\u0e32\u0e19\u0e27\u0e22+1", guests: 0, dietary: "None", table: "F3" },
+      { name: "\u0e25\u0e38\u0e07\u0e04\u0e21+1", guests: 0, dietary: "None", table: "F3" },
+      { name: "\u0e25\u0e38\u0e07\u0e41\u0e27\u0e48\u0e19", guests: 0, dietary: "None", table: "F3" },
+      // Table I
+      { name: "\u0e19\u0e49\u0e32\u0e13\u0e23\u0e07\u0e04\u0e4c+\u0e19\u0e49\u0e32\u0e2d\u0e38\u0e4b\u0e22+1", guests: 0, dietary: "None", table: "I1" },
+      { name: "\u0e1e\u0e35\u0e48\u0e2d\u0e49\u0e2d\u0e21+\u0e1e\u0e35\u0e48\u0e42\u0e15+\u0e2d\u0e32\u0e40\u0e1b\u0e32", guests: 0, dietary: "None", table: "I2" },
+      { name: "\u0e1e\u0e35\u0e48\u0e19\u0e19\u0e17\u0e4c+\u0e1e\u0e35\u0e48\u0e2d\u0e49\u0e2d+\u0e20\u0e35\u0e21", guests: 0, dietary: "None", table: "I2" },
+      { name: "\u0e19\u0e49\u0e32\u0e10\u0e32+\u0e19\u0e49\u0e32\u0e1a\u0e38\u0e4b\u0e21+2", guests: 0, dietary: "None", table: "I3" },
+      { name: "\u0e1b\u0e49\u0e32\u0e2d\u0e49\u0e2d\u0e22", guests: 0, dietary: "None", table: "I3" },
+      { name: "\u0e25\u0e38\u0e07\u0e41\u0e01\u0e49\u0e27+\u0e1b\u0e49\u0e32\u0e1e\u0e23", guests: 0, dietary: "None", table: "I3" },
+      // Table J
+      { name: "\u0e2d\u0e32\u0e28\u0e23\u0e35+\u0e2d\u0e32\u0e2b\u0e23\u0e31\u0e14", guests: 0, dietary: "None", table: "J1" },
+      { name: "\u0e1e\u0e35\u0e48\u0e19\u0e19\u0e17\u0e4c+\u0e1e\u0e35\u0e48\u0e40\u0e1e\u0e17", guests: 0, dietary: "None", table: "J1" },
+      { name: "\u0e19\u0e01 + \u0e40\u0e19\u0e48 + \u0e15\u0e35\u0e49", guests: 3, dietary: "None", table: "J2" },
+      { name: "\u0e1e\u0e35\u0e48\u0e40\u0e2d+\u0e1e\u0e35\u0e48\u0e40\u0e2d\u0e07+2", guests: 0, dietary: "None", table: "J3" },
+      { name: "\u0e01\u0e39\u0e4b\u0e40\u0e2d\u0e01+\u0e19\u0e49\u0e32\u0e1d\u0e19", guests: 0, dietary: "None", table: "J3" },
     ];
 
     const searchInput = document.getElementById('searchInput');
@@ -755,10 +827,10 @@
       card.className = 'guest-card';
       card.style.animationDelay = `${index * 0.04}s`;
 
-      const guestCount = guest.guests > 1 ? `${guest.guests} pax` : '1 pax';
-      const dietaryInfo = guest.dietary !== 'None' ? ` \u00b7 ${guest.dietary}` : '';
+      const guestCount = guest.guests > 1 ? `${guest.guests} pax` : guest.guests === 1 ? '1 pax' : '';
+      const dietaryInfo = guest.dietary !== 'None' && guest.dietary ? ` \u00b7 ${guest.dietary}` : '';
       const floorLabel = getFloorLabel(guest.table);
-      const floorHtml = floorLabel ? ` \u00b7 <span class="floor-info">${floorLabel}</span>` : '';
+      const floorHtml = floorLabel ? `${guestCount ? ' \u00b7 ' : ''}<span class="floor-info">${floorLabel}</span>` : '';
 
       card.innerHTML = `
         <div class="guest-info">
@@ -772,7 +844,6 @@
         </div>
       `;
 
-      // Tap card to open floor plan for that table's floor
       if (guest.table) {
         card.style.cursor = 'pointer';
         card.addEventListener('click', () => {
@@ -787,17 +858,35 @@
     // Render initial state
     function renderInitial() {
       const tables = getTableSummary();
-      const totalAssigned = guests.filter(g => g.table).length;
+      const totalGuests = guests.length;
+
+      // Group tables by floor
+      const floor1Tables = tables.filter(t => getFloor(t.id) === 1);
+      const floor2Tables = tables.filter(t => getFloor(t.id) === 2);
 
       let html = `
         <div class="initial-state">
-          <p>${guests.length} guests \u00b7 ${totalAssigned} seated across ${tables.length} tables</p>
+          <p>${totalGuests} guests across ${tables.length} tables</p>
+          <div class="floor-label">1st Floor</div>
           <div class="table-grid">
       `;
 
-      tables.forEach(t => {
-        const floor = getFloor(t.id);
-        const floorText = floor ? `${floorLabels[floor]}` : '';
+      floor1Tables.forEach(t => {
+        html += `
+          <div class="table-chip" data-table="${t.id}">
+            <div class="table-id">${t.id}</div>
+            <div class="table-count">${t.count} guest${t.count > 1 ? 's' : ''}</div>
+          </div>
+        `;
+      });
+
+      html += `
+          </div>
+          <div class="floor-label">2nd Floor</div>
+          <div class="table-grid">
+      `;
+
+      floor2Tables.forEach(t => {
         html += `
           <div class="table-chip" data-table="${t.id}">
             <div class="table-id">${t.id}</div>
@@ -844,7 +933,6 @@
       const floorText = floor ? ` \u00b7 ${floorLabels[floor]}` : '';
       resultsInfo.textContent = `Table ${tableId} \u00b7 ${tableGuests.length} guest${tableGuests.length > 1 ? 's' : ''}${floorText}`;
 
-      // Auto-switch floor plan tab to match
       if (floor) switchFloorplanTab(floor);
     }
 
@@ -864,7 +952,6 @@
       });
     });
 
-    // Open floor plan card in fullscreen viewer
     document.getElementById('floorplanCard').addEventListener('click', () => {
       const activeTab = document.querySelector('.floorplan-tab.active');
       const floor = parseInt(activeTab.dataset.floor);
@@ -964,15 +1051,12 @@
 
     function onPointerUp(e) {
       pointers = pointers.filter(p => p.id !== e.pointerId);
-      if (pointers.length === 0) {
-        isDragging = false;
-      }
+      if (pointers.length === 0) isDragging = false;
     }
 
     viewerBody.addEventListener('pointerup', onPointerUp);
     viewerBody.addEventListener('pointercancel', onPointerUp);
 
-    // Mouse wheel zoom for desktop
     viewerBody.addEventListener('wheel', (e) => {
       e.preventDefault();
       const delta = e.deltaY > 0 ? 0.9 : 1.1;
@@ -980,7 +1064,6 @@
       applyTransform();
     }, { passive: false });
 
-    // Double tap to reset zoom
     let lastTap = 0;
     viewerBody.addEventListener('touchend', (e) => {
       const now = Date.now();
@@ -992,7 +1075,6 @@
       lastTap = now;
     });
 
-    // Close on Escape
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') closeViewer();
     });
